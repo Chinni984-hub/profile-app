@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Apply saved theme before first paint to avoid flash -->
+  <script>
+    (function(){
+      var mode = localStorage.getItem('themeMode') || 'light';
+      var accent = localStorage.getItem('themeAccent') || 'violet';
+      document.documentElement.setAttribute('data-theme', mode);
+      document.documentElement.setAttribute('data-accent', accent);
+    })();
+  </script>
+</head>
+<body>
+  <div class="page-bg">
+    <div class="container">
+      <div class="profile-card">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+          <div class="avatar-area">
+            <div class="avatar"><%= user.firstName[0] %><%= user.lastName[0] %></div>
+            <div class="user-name"><%= user.firstName %> <%= user.lastName %></div>
+            <div class="user-email"><%= user.email %></div>
+          </div>
+
+          <nav class="nav">
+            <a href="/profile/info" class="nav-item <%= activeTab==='info'?'active':'' %>">
+              <i class="ti ti-user-edit"></i> Modify user information
+            </a>
+            <a href="/profile/settings" class="nav-item <%= activeTab==='settings'?'active':'' %>">
+              <i class="ti ti-settings"></i> Settings
+            </a>
+            <a href="/profile/connections" class="nav-item <%= activeTab==='connections'?'active':'' %>">
+              <i class="ti ti-plug-connected"></i> Connections
+            </a>
+            <hr class="nav-divider">
+            <a href="/profile/logout" class="nav-item <%= activeTab==='logout'?'active':'' %>">
+              <i class="ti ti-logout"></i> Log out
+            </a>
+            <a href="/profile/terminate" class="nav-item danger <%= activeTab==='terminate'?'active':'' %>">
+              <i class="ti ti-trash"></i> Terminate account
+            </a>
+          </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+          <% if (message) { %>
+          <div class="alert alert-<%= message.type %>">
+            <i class="ti ti-<%= message.type==='success'?'circle-check':message.type==='danger'?'alert-triangle':'info-circle' %>"></i>
+            <%= message.text %>
+          </div>
+          <% } %>
+
+          <!-- MODIFY USER INFORMATION -->
+          <% if (activeTab === 'info') { %>
+          <div class="section-header">
+            <h1 class="section-title">User information</h1>
+            <p class="section-sub">Update your personal details and display preferences.</p>
+          </div>
+          <form method="POST" action="/profile/info">
+            <div class="two-col">
+              <div class="field-group">
+                <label>First name</label>
+                <input type="text" name="firstName" value="<%= user.firstName %>">
+              </div>
+              <div class="field-group">
+                <label>Last name</label>
+                <input type="text" name="lastName" value="<%= user.lastName %>">
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Username</label>
+              <input type="text" name="username" value="<%= user.username %>">
+            </div>
+            <div class="field-group">
+              <label>Email address</label>
+              <input type="email" name="email" value="<%= user.email %>">
+            </div>
+            <div class="field-group">
+              <label>Bio</label>
+              <input type="text" name="bio" value="<%= user.bio %>" placeholder="A short bio about you...">
+            </div>
+            <div class="two-col">
+              <div class="field-group">
+                <label>Location</label>
+                <input type="text" name="location" value="<%= user.location %>" placeholder="City, Country">
+              </div>
+              <div class="field-group">
+                <label>Website</label>
+                <input type="text" name="website" value="<%= user.website %>" placeholder="https://">
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Save changes</button>
+          </form>
+          <% } %>
+
+          <!-- SETTINGS -->
+          <% if (activeTab === 'settings') { %>
+          <div class="section-header">
+            <h1 class="section-title">Settings</h1>
+            <p class="section-sub">Manage notifications, privacy, appearance, and account preferences.</p>
+          </div>
+          <form method="POST" action="/profile/settings">
+
+            <!-- APPEARANCE -->
+            <div class="settings-group-label">APPEARANCE</div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Theme mode</div>
+                <div class="toggle-desc">Choose how the interface looks</div>
+              </div>
+              <div class="theme-mode-btns" id="themeModeGroup">
+                <button type="button" class="theme-mode-btn" data-mode="light" id="btn-light" title="Light mode">
+                  <i class="ti ti-sun"></i> Light
+                </button>
+                <button type="button" class="theme-mode-btn" data-mode="dark" id="btn-dark" title="Dark mode">
+                  <i class="ti ti-moon"></i> Dark
+                </button>
+                <button type="button" class="theme-mode-btn" data-mode="system" id="btn-system" title="System default">
+                  <i class="ti ti-device-desktop"></i> System
+                </button>
+              </div>
+            </div>
+            <div class="toggle-row" style="margin-bottom:24px">
+              <div>
+                <div class="toggle-label">Accent color</div>
+                <div class="toggle-desc">Pick your preferred highlight color</div>
+              </div>
+              <div class="accent-swatches" id="accentGroup">
+                <button type="button" class="swatch" data-accent="violet" title="Violet" style="background:#7F77DD"></button>
+                <button type="button" class="swatch" data-accent="rose"   title="Rose"   style="background:#E05C8A"></button>
+                <button type="button" class="swatch" data-accent="sky"    title="Sky"    style="background:#3B9EDD"></button>
+                <button type="button" class="swatch" data-accent="teal"   title="Teal"   style="background:#2BAD8F"></button>
+                <button type="button" class="swatch" data-accent="amber"  title="Amber"  style="background:#E08D2B"></button>
+                <button type="button" class="swatch" data-accent="slate"  title="Slate"  style="background:#5F7289"></button>
+              </div>
+            </div>
+
+            <div class="settings-group-label">NOTIFICATIONS</div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Email notifications</div>
+                <div class="toggle-desc">Receive updates and alerts by email</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="emailNotifications" <%= user.settings.emailNotifications?'checked':'' %>>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Push notifications</div>
+                <div class="toggle-desc">Browser and mobile push alerts</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="pushNotifications" <%= user.settings.pushNotifications?'checked':'' %>>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row" style="margin-bottom:24px">
+              <div>
+                <div class="toggle-label">Weekly digest</div>
+                <div class="toggle-desc">A summary delivered every Monday</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="weeklyDigest" <%= user.settings.weeklyDigest?'checked':'' %>>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="settings-group-label">PRIVACY</div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Public profile</div>
+                <div class="toggle-desc">Others can find and view your profile</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="publicProfile" <%= user.settings.publicProfile?'checked':'' %>>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row" style="margin-bottom:28px">
+              <div>
+                <div class="toggle-label">Activity visibility</div>
+                <div class="toggle-desc">Show when you were last active</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="activityVisibility" <%= user.settings.activityVisibility?'checked':'' %>>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">Save settings</button>
+          </form>
+          <% } %>
+
+          <!-- CONNECTIONS -->
+          <% if (activeTab === 'connections') { %>
+          <div class="section-header">
+            <h1 class="section-title">Connections</h1>
+            <p class="section-sub">Linked accounts and third-party integrations.</p>
+          </div>
+          <% const connMeta = {
+            google:    { icon: 'ti-brand-google',    label: 'Google',    color: '#B5D4F4', iconColor: '#185FA5' },
+            github:    { icon: 'ti-brand-github',    label: 'GitHub',    color: '#D3D1C7', iconColor: '#2C2C2A' },
+            slack:     { icon: 'ti-brand-slack',     label: 'Slack',     color: '#9FE1CB', iconColor: '#0F6E56' },
+            figma:     { icon: 'ti-brand-figma',     label: 'Figma',     color: '#FAC775', iconColor: '#633806' },
+            instagram: { icon: 'ti-brand-instagram', label: 'Instagram', color: '#FDDDE6', iconColor: '#C13584' },
+            whatsapp:  { icon: 'ti-brand-whatsapp',  label: 'WhatsApp',  color: '#C8F2D8', iconColor: '#128C7E' },
+            twitter:   { icon: 'ti-brand-x',         label: 'Twitter / X', color: '#D6EAF8', iconColor: '#0D0D0D' },
+            linkedin:  { icon: 'ti-brand-linkedin',  label: 'LinkedIn',  color: '#BFD9F0', iconColor: '#0A66C2' },
+            discord:   { icon: 'ti-brand-discord',   label: 'Discord',   color: '#DCD8F7', iconColor: '#5865F2' },
+            youtube:   { icon: 'ti-brand-youtube',   label: 'YouTube',   color: '#FFD2D2', iconColor: '#CC0000' }
+          }; %>
+          <% Object.entries(user.connections).forEach(([key, val]) => { const m = connMeta[key]; %>
+          <div class="conn-card">
+            <div class="conn-icon" style="background:<%= m.color %>">
+              <i class="ti <%= m.icon %>" style="color:<%= m.iconColor %>"></i>
+            </div>
+            <div class="conn-info">
+              <div class="conn-name"><%= m.label %> <% if(val.connected){ %><span class="badge-connected">connected</span><% } %></div>
+              <div class="conn-status"><%= val.connected ? val.detail : 'Not connected' %></div>
+            </div>
+            <form method="POST" action="/profile/connections/<%= key %>">
+              <button type="submit" class="conn-btn <%= val.connected?'connected':'' %>">
+                <%= val.connected ? 'Disconnect' : 'Connect' %>
+              </button>
+            </form>
+          </div>
+          <% }); %>
+          <% } %>
+
+          <!-- LOGOUT -->
+          <% if (activeTab === 'logout') { %>
+          <div class="section-header">
+            <h1 class="section-title">Log out</h1>
+            <p class="section-sub">End your current session on this device.</p>
+          </div>
+          <div class="info-card">
+            <i class="ti ti-logout info-card-icon"></i>
+            <div class="info-card-title">Ready to leave?</div>
+            <div class="info-card-desc">You can log back in at any time. Your data and settings will be preserved.</div>
+            <form method="POST" action="/profile/logout">
+              <button type="submit" class="btn-neutral">Log out of this session</button>
+            </form>
+          </div>
+          <% } %>
+
+          <!-- TERMINATE -->
+          <% if (activeTab === 'terminate') { %>
+          <div class="section-header">
+            <h1 class="section-title">Terminate account</h1>
+            <p class="section-sub">Permanent and irreversible actions.</p>
+          </div>
+          <div class="danger-card">
+            <div class="danger-title"><i class="ti ti-alert-triangle"></i> Delete all data</div>
+            <div class="danger-desc">Permanently removes all your content, files, and history. This action cannot be undone.</div>
+            <form method="POST" action="/profile/terminate">
+              <button type="submit" class="btn-danger">Delete my data</button>
+            </form>
+          </div>
+          <div class="danger-card">
+            <div class="danger-title"><i class="ti ti-trash-x"></i> Terminate account</div>
+            <div class="danger-desc">Closes your account permanently. You will lose access immediately and cannot recover it.</div>
+            <form method="POST" action="/profile/terminate">
+              <button type="submit" class="btn-danger">Terminate my account</button>
+            </form>
+          </div>
+          <% } %>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ── Theme Engine ────────────────────────────────────────────────
+const ACCENT_VARS = {
+  violet: { main:'#7F77DD', dark:'#534AB7', light:'#EEEDFE', text:'#3C3489' },
+  rose:   { main:'#E05C8A', dark:'#B83A6B', light:'#FDEEF4', text:'#8C1F47' },
+  sky:    { main:'#3B9EDD', dark:'#1E7AB8', light:'#E6F4FC', text:'#185FA5' },
+  teal:   { main:'#2BAD8F', dark:'#1A8A6F', light:'#E0F7F2', text:'#0F6E56' },
+  amber:  { main:'#E08D2B', dark:'#B86A0F', light:'#FEF3E2', text:'#7A4500' },
+  slate:  { main:'#5F7289', dark:'#3D5166', light:'#EDF0F4', text:'#2C3E50' }
+};
+
+function applyAccent(name) {
+  const v = ACCENT_VARS[name] || ACCENT_VARS.violet;
+  const r = document.documentElement.style;
+  r.setProperty('--accent',       v.main);
+  r.setProperty('--accent-dark',  v.dark);
+  r.setProperty('--accent-light', v.light);
+  r.setProperty('--accent-text',  v.text);
+  document.documentElement.setAttribute('data-accent', name);
+  localStorage.setItem('themeAccent', name);
+  // highlight active swatch
+  document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.accent === name));
+}
+
+function applyMode(mode) {
+  let resolved = mode;
+  if (mode === 'system') resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', resolved);
+  localStorage.setItem('themeMode', mode);
+  document.querySelectorAll('.theme-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+
+// Init on page load
+document.addEventListener('DOMContentLoaded', function() {
+  const savedMode   = localStorage.getItem('themeMode')   || 'light';
+  const savedAccent = localStorage.getItem('themeAccent') || 'violet';
+  applyMode(savedMode);
+  applyAccent(savedAccent);
+
+  // Mode buttons
+  document.querySelectorAll('.theme-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyMode(btn.dataset.mode));
+  });
+  // Accent swatches
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => applyAccent(sw.dataset.accent));
+  });
+
+  // Follow system preference changes in real time when mode=system
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (localStorage.getItem('themeMode') === 'system') applyMode('system');
+  });
+});
+</script>
+</body>
+</html>
